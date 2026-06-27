@@ -1,0 +1,7 @@
+@extends('layouts.app')
+@section('title','Laporan Buku')
+@section('page_title','Laporan Buku')
+@section('page_description','Rekap koleksi buku dan jumlah stok perpustakaan.')
+@section('content')
+<div class="space-y-5"><div class="flex justify-end gap-3"><a href="{{ route('laporan.buku.excel') }}" class="px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-600 font-bold text-sm"><i class="fas fa-file-excel mr-2"></i>Excel</a><a href="{{ route('laporan.buku.pdf') }}" class="px-5 py-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm"><i class="fas fa-file-pdf mr-2"></i>PDF</a></div><div class="bg-white rounded-[1.5rem] shadow-card border border-slate-100 overflow-hidden"><div class="overflow-x-auto"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-slate-400 text-xs uppercase"><tr><th class="py-4 px-6">Induk</th><th class="py-4 px-6">Judul</th><th class="py-4 px-6">Penulis</th><th class="py-4 px-6">Kategori</th><th class="py-4 px-6">Stok</th></tr></thead><tbody class="divide-y divide-slate-100">@forelse($buku as $b)<tr><td class="py-3 px-6 font-mono text-xs">{{ $b->induk }}</td><td class="py-3 px-6 font-bold text-slate-800">{{ $b->judul }}</td><td class="py-3 px-6 text-slate-500">{{ $b->penulis }}</td><td class="py-3 px-6 capitalize">{{ $b->category?->nama ?? 'Belum berkategori' }}</td><td class="py-3 px-6 font-bold">{{ $b->jumlah_eksemplar }}</td></tr>@empty<tr><td colspan="5" class="py-10 text-center text-slate-400 font-semibold">Tidak ada data.</td></tr>@endforelse</tbody></table></div></div></div>
+@endsection

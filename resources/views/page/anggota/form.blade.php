@@ -1,0 +1,18 @@
+<form action="{{ $action }}" method="POST" class="bg-white rounded-[2rem] shadow-card border border-slate-100 p-8 max-w-5xl">
+    @csrf
+    @if($method !== 'POST') @method($method) @endif
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Nama Mahasiswa</label><input type="text" name="nama" value="{{ old('nama', $data->nama ?? '') }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></div>
+        <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">NIM</label><input type="text" name="nim" value="{{ old('nim', $data->nim ?? '') }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none" placeholder="Contoh: 23110528"></div>
+        <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Kelas</label><input type="text" name="kelas" value="{{ old('kelas', $data->kelas ?? '') }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none" placeholder="Contoh: IF-1 / TI-1A"></div>
+        <input type="hidden" name="nomor_ktm" value="{{ old('nomor_ktm', $data->nomor_ktm ?? '') }}">
+        <input type="hidden" name="kode_ktm" value="{{ old('kode_ktm', $data->kode_ktm ?? '') }}">
+        <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Program Studi</label><input type="text" name="program_studi" value="{{ old('program_studi', $data->program_studi ?? '') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></div>
+        <input type="hidden" name="fakultas" value="{{ old('fakultas', $data->fakultas ?? '-') }}">
+        <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">No. Telepon <span class="text-slate-300">(opsional)</span></label><input type="text" name="no_telp" value="{{ old('no_telp', $data->no_telp ?? '') }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none"></div>
+        <div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Status Mahasiswa</label><select name="status_mahasiswa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none"><option value="aktif" @selected(old('status_mahasiswa',$data->status_mahasiswa ?? 'aktif')==='aktif')>Aktif</option><option value="nonaktif" @selected(old('status_mahasiswa',$data->status_mahasiswa ?? '')==='nonaktif')>Nonaktif</option></select></div>
+        <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase">Alamat <span class="text-slate-300">(opsional)</span></label><textarea name="alamat" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none">{{ old('alamat', $data->alamat ?? '') }}</textarea></div>
+    </div>
+    @if($errors->any())<div class="mt-5 rounded-2xl bg-rose-50 border border-rose-100 p-4 text-sm text-rose-700"><ul class="list-disc ml-5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+    <div class="mt-8 flex gap-3"><button type="submit" class="px-6 py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700 shadow-md">Simpan</button><a href="{{ route('anggota.index') }}" class="px-6 py-3 bg-white border border-slate-200 text-slate-600 rounded-xl font-bold hover:bg-slate-50">Kembali</a></div>
+</form>
