@@ -110,13 +110,13 @@
       <div class="lg:col-span-7 space-y-6">
         <span class="inline-block text-xs font-bold text-brand-accentGold uppercase tracking-widest bg-brand-accentGold/10 px-3 py-1 rounded-full">Layanan Perpustakaan Mahasiswa</span>
         <h1 class="text-4xl lg:text-5xl font-extrabold text-brand-maroon leading-tight tracking-tight">Temukan Buku <br><span class="text-brand-maroon">Berikutnya</span></h1>
-        <p class="text-slate-600 leading-relaxed max-w-lg text-sm lg:text-base">Akses koleksi Perpustakaan STMIK Mardira Indonesia secara lebih mudah. Mahasiswa dapat menelusuri katalog, login dengan pemindaian KTM, mencatat kunjungan, meminjam buku, dan mengelola pengembalian.</p>
+        <p class="text-slate-600 leading-relaxed max-w-lg text-sm lg:text-base">Akses koleksi Perpustakaan STMIK Mardira Indonesia secara lebih mudah. Mahasiswa dapat menelusuri katalog, login menggunakan akun mahasiswa, mencatat kunjungan, meminjam buku, dan mengelola pengembalian.</p>
         <div class="flex flex-wrap gap-4 pt-2">
           <button type="button" onclick="showSection('katalog')" class="px-6 py-3 bg-brand-accentGold text-white font-bold rounded-xl hover:bg-brand-accentGoldHover transition-colors shadow-sm flex items-center gap-2"><span>Jelajahi Katalog</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
           @if($isMahasiswaLogin)
             <button type="button" onclick="showSection('aktivitas')" class="px-6 py-3 border-2 border-brand-maroon text-brand-maroon font-bold rounded-xl hover:bg-brand-maroon/5 transition-colors flex items-center gap-2"><span>Lihat Aktivitas Saya</span></button>
           @else
-            <a href="{{ route('mahasiswa.login') }}" class="px-6 py-3 border-2 border-brand-maroon text-brand-maroon font-bold rounded-xl hover:bg-brand-maroon/5 transition-colors flex items-center gap-2"><span>Login dengan Scan KTM</span></a>
+            <a href="{{ route('mahasiswa.login') }}" class="px-6 py-3 border-2 border-brand-maroon text-brand-maroon font-bold rounded-xl hover:bg-brand-maroon/5 transition-colors flex items-center gap-2"><span>Login Mahasiswa</span></a>
           @endif
         </div>
       </div>
@@ -124,23 +124,32 @@
         <div class="relative w-full aspect-[4/3] rounded-3xl overflow-hidden shadow-md border border-brand-accentGold/20 bg-white">
           <div id="hero-ad-track" class="flex h-full transition-transform duration-700">
             @forelse($featuredCollection as $book)
-              <div class="min-w-full h-full relative">
-                @if($book->cover_url)
-                  <img src="{{ $book->cover_url }}" alt="{{ $book->judul }}" class="w-full h-full object-cover">
-                @else
-                  <img src="{{ asset('assets/perpustakaan-stmik-login.png') }}" alt="Perpustakaan" class="w-full h-full object-cover">
-                @endif
-                <div class="absolute inset-0 bg-gradient-to-t from-brand-maroon/80 via-brand-maroon/10 to-transparent"></div>
+              <div class="min-w-full h-full relative overflow-hidden bg-gradient-to-br from-brand-maroon via-brand-maroon/90 to-brand-accentGold/70">
+                <div class="absolute -top-14 -right-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute top-5 right-5 h-14 w-14 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/80">
+                  <i data-lucide="book-open" class="w-8 h-8"></i>
+                </div>
                 <div class="absolute left-5 right-5 bottom-5 text-white">
                   <p class="text-xs font-bold uppercase tracking-wider text-brand-accentGold">Rekomendasi Perpustakaan</p>
                   <h3 class="mt-1 text-xl font-extrabold leading-tight line-clamp-2">{{ $book->judul }}</h3>
                   <p class="mt-1 text-xs opacity-90">{{ $book->penulis ?: 'Penulis belum tersedia' }} • Stok {{ $book->jumlah_eksemplar }}</p>
+                  @if($book->nim || $book->program_studi)
+                    <p class="mt-1 text-[11px] font-semibold text-white/90">
+                      @if($book->nim)NIM {{ $book->nim }}@endif
+                      @if($book->nim && $book->program_studi) • @endif
+                      @if($book->program_studi){{ $book->program_studi }}@endif
+                    </p>
+                  @endif
                 </div>
               </div>
             @empty
-              <div class="min-w-full h-full relative">
-                <img src="{{ asset('assets/perpustakaan-stmik-login.png') }}" alt="Perpustakaan" class="w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-brand-maroon/80 to-transparent"></div>
+              <div class="min-w-full h-full relative overflow-hidden bg-gradient-to-br from-brand-maroon via-brand-maroon/90 to-brand-accentGold/70">
+                <div class="absolute -top-14 -right-10 w-36 h-36 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute top-5 right-5 h-14 w-14 rounded-2xl border border-white/20 bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/80">
+                  <i data-lucide="library" class="w-8 h-8"></i>
+                </div>
                 <div class="absolute left-5 right-5 bottom-5 text-white">
                   <p class="text-xs font-bold uppercase tracking-wider text-brand-accentGold">Perpustakaan STMIK Mardira</p>
                   <h3 class="mt-1 text-xl font-extrabold">Koleksi buku akan tampil di sini</h3>
@@ -198,16 +207,16 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-brand-accentGold/10 pb-6">
       <div>
         <h1 class="text-3xl font-bold text-brand-maroon">Katalog Koleksi Buku</h1>
-        <p class="text-slate-500 text-sm mt-1">Pilih buku yang tersedia. Jika belum login, sistem akan mengarahkan ke halaman scan KTM.</p>
+        <p class="text-slate-500 text-sm mt-1">Pilih buku yang tersedia. Jika belum login, sistem akan mengarahkan ke halaman login mahasiswa.</p>
       </div>
       <div class="relative w-full md:w-80">
         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
-        <input type="text" id="katalog-search-input" onkeyup="filterKatalog()" placeholder="Cari judul buku atau penulis..." class="w-full pl-10 pr-4 py-2 border border-brand-accentGold/30 rounded-xl bg-white text-sm focus:outline-none focus:border-brand-maroon">
+        <input type="text" id="katalog-search-input" onkeyup="filterKatalog()" placeholder="Cari judul, penulis, NIM, prodi, atau kategori..." class="w-full pl-10 pr-4 py-2 border border-brand-accentGold/30 rounded-xl bg-white text-sm focus:outline-none focus:border-brand-maroon">
       </div>
     </div>
     <div id="katalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       @forelse($booksCollection as $book)
-        <div class="book-search-item" data-search="{{ strtolower($book->judul.' '.$book->penulis.' '.$book->kategori_label) }}">
+        <div class="book-search-item" data-search="{{ strtolower($book->judul.' '.$book->penulis.' '.$book->nim.' '.$book->program_studi.' '.$book->kategori_label) }}">
           @include('mahasiswa.partials.book-card', ['book' => $book, 'isMahasiswaLogin' => $isMahasiswaLogin])
         </div>
       @empty
@@ -223,11 +232,11 @@
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <div class="bg-white border border-brand-accentGold/20 rounded-2xl p-6 flex flex-col justify-between">
-        <div class="space-y-4"><h3 class="text-lg font-bold text-brand-maroon">Absensi Kunjungan</h3><p class="text-slate-600 text-xs leading-relaxed">Kunjungan otomatis tercatat saat login scan KTM. Mahasiswa juga dapat mencatat ulang absensi bila belum tercatat hari ini.</p></div>
+        <div class="space-y-4"><h3 class="text-lg font-bold text-brand-maroon">Absensi Kunjungan</h3><p class="text-slate-600 text-xs leading-relaxed">Kunjungan otomatis tercatat saat mahasiswa berhasil login. Mahasiswa juga dapat mencatat ulang absensi bila belum tercatat hari ini.</p></div>
         @if($isMahasiswaLogin)
           <form action="{{ route('mahasiswa.absensi.store') }}" method="POST" class="mt-6">@csrf<button class="w-full bg-brand-maroon hover:bg-brand-maroonHover text-white py-2 px-4 rounded-xl text-xs font-bold transition-colors">Catat Absensi Hari Ini</button></form>
         @else
-          <a href="{{ route('mahasiswa.login') }}" class="w-full mt-6 inline-flex justify-center bg-brand-maroon hover:bg-brand-maroonHover text-white py-2 px-4 rounded-xl text-xs font-bold transition-colors">Login Scan KTM</a>
+          <a href="{{ route('mahasiswa.login') }}" class="w-full mt-6 inline-flex justify-center bg-brand-maroon hover:bg-brand-maroonHover text-white py-2 px-4 rounded-xl text-xs font-bold transition-colors">Login Mahasiswa</a>
         @endif
       </div>
       <div class="bg-white border border-brand-accentGold/20 rounded-2xl p-6 flex flex-col justify-between">
@@ -294,7 +303,7 @@
         </div>
 
         <div class="bg-white border border-brand-accentGold/20 rounded-2xl overflow-hidden shadow-card">
-          <div class="p-5 border-b border-brand-accentGold/10"><h2 class="text-xl font-bold text-brand-maroon">Riwayat Kunjungan</h2><p class="text-xs font-semibold text-slate-500 mt-1">Tanggal dan jam kunjungan tercatat otomatis saat login scan KTM.</p></div>
+          <div class="p-5 border-b border-brand-accentGold/10"><h2 class="text-xl font-bold text-brand-maroon">Riwayat Kunjungan</h2><p class="text-xs font-semibold text-slate-500 mt-1">Tanggal dan jam kunjungan tercatat otomatis saat mahasiswa berhasil login.</p></div>
           <div class="max-h-[34rem] overflow-y-auto divide-y divide-brand-accentGold/10">
             @forelse($attendanceAll as $attendance)
               <div class="p-4 flex items-center justify-between gap-3">

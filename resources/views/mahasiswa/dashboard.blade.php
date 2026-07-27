@@ -18,7 +18,7 @@
                 <img src="{{ asset('assets/stmik-mardira-logo.jpg') }}" alt="Perpustakaan STMIK Mardira Indonesia" class="h-14 w-auto">
                 <div>
                     <h1 class="text-2xl font-extrabold text-slate-900">Dashboard Mahasiswa</h1>
-                    <p class="text-sm text-slate-500 font-semibold">Scan KTM berhasil — dashboard peminjaman dan absensi</p>
+                    <p class="text-sm text-slate-500 font-semibold">Login berhasil — dashboard peminjaman dan absensi</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -81,17 +81,17 @@
                         <div class="flex items-start gap-4">
                             <div class="w-12 h-12 rounded-2xl bg-white text-brand-600 flex items-center justify-center shadow-card"><i class="fas fa-id-card"></i></div>
                             <div>
-                                <p class="text-xs font-extrabold text-brand-700 uppercase tracking-wider mb-1">Tervalidasi dari Scan KTM</p>
+                                <p class="text-xs font-extrabold text-brand-700 uppercase tracking-wider mb-1">Tervalidasi dari Akun Mahasiswa</p>
                                 <h4 class="font-extrabold text-slate-900">{{ $mahasiswa->nama }}</h4>
                                 <p class="text-sm text-slate-500 font-semibold">{{ $mahasiswa->nim ?: '-' }} · {{ $mahasiswa->kelas ?: '-' }} · {{ $mahasiswa->program_studi ?: '-' }}</p>
-                                <p class="text-xs text-slate-400 font-semibold mt-2">Tidak perlu mengisi NIM, nama, atau program studi. Sistem memakai data mahasiswa yang sudah cocok setelah KTM discan saat login.</p>
+                                <p class="text-xs text-slate-400 font-semibold mt-2">Sistem memakai data mahasiswa yang sudah cocok setelah proses login.</p>
                             </div>
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-extrabold text-slate-500 uppercase mb-2">Foto Verifikasi Opsional</label>
                         <input type="file" name="foto_verifikasi" accept="image/*" class="w-full rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-semibold">
-                        <p class="mt-2 text-xs text-slate-400 font-semibold">Foto bersifat opsional. Absensi utama tetap divalidasi dari hasil scan KTM dan data mahasiswa di database.</p>
+                        <p class="mt-2 text-xs text-slate-400 font-semibold">Foto bersifat opsional. Absensi utama tetap divalidasi dari akun dan data mahasiswa di database.</p>
                     </div>
                     <button class="w-full rounded-2xl bg-brand-600 text-white py-3 font-extrabold hover:bg-brand-700"><i class="fas fa-clipboard-check mr-2"></i>Absen Masuk Perpustakaan</button>
                 </form>

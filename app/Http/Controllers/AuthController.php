@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -14,13 +16,28 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->only('email', 'password');
+        $validated = $request->validate([
+            'username' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
+        ]);
 
-        if (Auth::attempt($credentials)) {
+        $username = trim($validated['username']);
+
+        $user = User::query()
+            ->where('email', $username)
+            ->orWhere('name', $username)
+            ->first();
+
+        if ($user && Hash::check($validated['password'], $user->password)) {
+            Auth::login($user);
+            $request->session()->regenerate();
+
             return redirect()->route('dashboard');
         }
 
-        return redirect()->back()->withErrors(['email' => 'Email atau password salah']);
+        return back()
+            ->withInput($request->only('username'))
+            ->withErrors(['username' => 'Username atau password salah.']);
     }
 
     public function logout(Request $request)

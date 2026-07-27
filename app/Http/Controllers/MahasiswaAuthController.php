@@ -22,35 +22,100 @@ class MahasiswaAuthController extends Controller
         return view('mahasiswa.login');
     }
 
-    public function loginWithKtm(Request $request)
+    public function login(Request $request)
     {
+        if ($request->filled('kode_ktm')) {
+            $validated = $request->validate([
+                'kode_ktm' => ['required', 'string', 'max:10000'],
+            ], [
+                'kode_ktm.required' => 'Kartu Tanda Mahasiswa wajib discan melalui kamera terlebih dahulu.',
+            ]);
+
+            $payload = trim($validated['kode_ktm']);
+            $parsed = $this->parseKtmPayload($payload);
+
+            $mahasiswa = Anggota::query()
+                ->when($parsed['nim'], function ($query) use ($parsed) {
+                    $query->where('nim', $parsed['nim']);
+                }, function ($query) use ($payload) {
+                    $query->where(function ($q) use ($payload) {
+                        $q->where('kode_ktm', $payload)
+                            ->orWhere('nomor_ktm', $payload)
+                            ->orWhere('nim', $payload);
+                    });
+                })
+                ->first();
+
+            if (!$mahasiswa) {
+                return back()->with('error', 'Login gagal. Data hasil scan KTM tidak ditemukan pada database mahasiswa.');
+            }
+
+            if ($parsed['nama'] && !$this->nameMatches($parsed['nama'], $mahasiswa->nama)) {
+                return back()->with('error', 'Login gagal. Nama pada hasil scan KTM tidak sesuai dengan nama mahasiswa pada database.');
+            }
+
+            if (!$mahasiswa->nim || !$mahasiswa->nama) {
+                return back()->with('error', 'Login gagal. Data NIM atau nama mahasiswa pada database belum lengkap.');
+            }
+
+            if (($mahasiswa->status_mahasiswa ?? 'aktif') !== 'aktif') {
+                return back()->with('error', 'Mahasiswa nonaktif. Akses login, absensi, peminjaman, dan pengembalian ditolak.');
+            }
+
+            $request->session()->regenerate();
+            $request->session()->put('mahasiswa_id', $mahasiswa->id);
+            $request->session()->put('mahasiswa_nama', $mahasiswa->nama);
+            $request->session()->put('mahasiswa_scan_ktm', $payload);
+
+            $attendanceStatus = $this->recordLoginAttendance($mahasiswa, $payload);
+            $attendanceMessage = $attendanceStatus === 'created'
+                ? 'Kunjungan hari ini otomatis tercatat pada absensi pengunjung.'
+                : 'Kunjungan hari ini sudah pernah tercatat, sehingga sistem tidak membuat duplikasi absensi.';
+
+            if ($request->filled('intended_book_id')) {
+                $request->session()->put('target_book_id', (int) $request->input('intended_book_id'));
+
+                return redirect()->route('mahasiswa.home')
+                    ->with('success', 'Login berhasil. ' . $attendanceMessage . ' Silakan lengkapi form tanggal peminjaman pada buku yang dipilih.');
+            }
+
+            return redirect()->route('mahasiswa.home')
+                ->with('success', 'Login mahasiswa berhasil. ' . $attendanceMessage);
+        }
+
         $validated = $request->validate([
-            'kode_ktm' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
         ], [
-            'kode_ktm.required' => 'Kartu Tanda Mahasiswa wajib discan melalui kamera terlebih dahulu.',
+            'username.required' => 'NIM atau nomor KTM wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
         ]);
 
-        $payload = trim($validated['kode_ktm']);
-        $parsed = $this->parseKtmPayload($payload);
+        $username = trim($validated['username']);
+        $password = trim($validated['password']);
 
         $mahasiswa = Anggota::query()
-            ->when($parsed['nim'], function ($query) use ($parsed) {
-                $query->where('nim', $parsed['nim']);
-            }, function ($query) use ($payload) {
-                $query->where(function ($q) use ($payload) {
-                    $q->where('kode_ktm', $payload)
-                        ->orWhere('nomor_ktm', $payload)
-                        ->orWhere('nim', $payload);
-                });
-            })
+            ->where('nim', $username)
+            ->orWhere('nomor_ktm', $username)
+            ->orWhere('kode_ktm', $username)
             ->first();
 
         if (!$mahasiswa) {
-            return back()->with('error', 'Login gagal. Data hasil scan KTM tidak ditemukan pada database mahasiswa.');
+            return back()
+                ->withInput($request->only('username'))
+                ->with('error', 'Login gagal. NIM atau nomor KTM tidak ditemukan.');
         }
 
-        if ($parsed['nama'] && !$this->nameMatches($parsed['nama'], $mahasiswa->nama)) {
-            return back()->with('error', 'Login gagal. Nama pada hasil scan KTM tidak sesuai dengan nama mahasiswa pada database.');
+        $validPasswords = array_values(array_filter([
+            (string) $mahasiswa->nim,
+            (string) $mahasiswa->nomor_ktm,
+            (string) $mahasiswa->kode_ktm,
+        ]));
+
+        if (!in_array($password, $validPasswords, true)) {
+            return back()
+                ->withInput($request->only('username'))
+                ->with('error', 'Login gagal. Password tidak sesuai.');
         }
 
         if (!$mahasiswa->nim || !$mahasiswa->nama) {
@@ -64,15 +129,16 @@ class MahasiswaAuthController extends Controller
         $request->session()->regenerate();
         $request->session()->put('mahasiswa_id', $mahasiswa->id);
         $request->session()->put('mahasiswa_nama', $mahasiswa->nama);
-        $request->session()->put('mahasiswa_scan_ktm', $payload);
+        $request->session()->put('mahasiswa_login_identifier', $username);
 
-        $attendanceStatus = $this->recordLoginAttendance($mahasiswa, $payload);
+        $attendanceStatus = $this->recordLoginAttendance($mahasiswa, $username);
         $attendanceMessage = $attendanceStatus === 'created'
             ? 'Kunjungan hari ini otomatis tercatat pada absensi pengunjung.'
             : 'Kunjungan hari ini sudah pernah tercatat, sehingga sistem tidak membuat duplikasi absensi.';
 
         if ($request->filled('intended_book_id')) {
             $request->session()->put('target_book_id', (int) $request->input('intended_book_id'));
+
             return redirect()->route('mahasiswa.home')
                 ->with('success', 'Login berhasil. ' . $attendanceMessage . ' Silakan lengkapi form tanggal peminjaman pada buku yang dipilih.');
         }
@@ -85,7 +151,7 @@ class MahasiswaAuthController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa($request);
         if (!$mahasiswa) {
-            return redirect()->route('mahasiswa.login')->with('error', 'Silakan scan KTM mahasiswa melalui kamera terlebih dahulu.');
+            return redirect()->route('mahasiswa.login')->with('error', 'Silakan login sebagai mahasiswa terlebih dahulu.');
         }
 
         return redirect()->route('mahasiswa.home');
@@ -95,7 +161,7 @@ class MahasiswaAuthController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa($request);
         if (!$mahasiswa) {
-            return redirect()->route('mahasiswa.login')->with('error', 'Silakan scan KTM mahasiswa melalui kamera terlebih dahulu.');
+            return redirect()->route('mahasiswa.login')->with('error', 'Silakan login sebagai mahasiswa terlebih dahulu.');
         }
 
         $categories = Category::where('status', 'aktif')->orderBy('nama')->get();
@@ -107,6 +173,8 @@ class MahasiswaAuthController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('judul', 'like', "%{$search}%")
                         ->orWhere('penulis', 'like', "%{$search}%")
+                        ->orWhere('nim', 'like', "%{$search}%")
+                        ->orWhere('program_studi', 'like', "%{$search}%")
                         ->orWhereHas('category', function ($cat) use ($search) {
                             $cat->where('nama', 'like', "%{$search}%");
                         });
@@ -126,7 +194,7 @@ class MahasiswaAuthController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa($request);
         if (!$mahasiswa) {
-            return redirect()->route('mahasiswa.login')->with('error', 'Silakan scan KTM mahasiswa melalui kamera terlebih dahulu.');
+            return redirect()->route('mahasiswa.login')->with('error', 'Silakan login sebagai mahasiswa terlebih dahulu.');
         }
 
         $validated = $request->validate([
@@ -158,7 +226,7 @@ class MahasiswaAuthController extends Controller
             'status_verifikasi' => $validData ? 'valid' : 'tidak_valid',
             'waktu_absen' => now(),
             'keterangan' => $validData
-                ? 'Absensi valid berdasarkan hasil scan KTM kamera dan kecocokan NIM, nama, serta program studi pada database mahasiswa.'
+                ? 'Absensi valid berdasarkan akun mahasiswa dan kecocokan NIM, nama, serta program studi pada database.'
                 : 'Absensi tidak valid karena data NIM, nama, atau program studi mahasiswa belum lengkap pada database.',
         ]);
 
@@ -166,14 +234,14 @@ class MahasiswaAuthController extends Controller
             return back()->with('error', 'Absensi gagal. Data NIM, nama, atau program studi mahasiswa belum lengkap pada database.');
         }
 
-        return back()->with('success', 'Absensi pengunjung berhasil. Data mahasiswa tervalidasi dari hasil scan KTM kamera.');
+        return back()->with('success', 'Absensi pengunjung berhasil. Data mahasiswa tervalidasi dari akun dan database.');
     }
 
     public function storeBorrow(Request $request)
     {
         $mahasiswa = $this->currentMahasiswa($request);
         if (!$mahasiswa) {
-            return redirect()->route('mahasiswa.login')->with('error', 'Silakan scan KTM mahasiswa melalui kamera terlebih dahulu.');
+            return redirect()->route('mahasiswa.login')->with('error', 'Silakan login sebagai mahasiswa terlebih dahulu.');
         }
 
         $validated = $request->validate([
@@ -213,7 +281,7 @@ class MahasiswaAuthController extends Controller
     {
         $mahasiswa = $this->currentMahasiswa($request);
         if (!$mahasiswa) {
-            return redirect()->route('mahasiswa.login')->with('error', 'Silakan scan KTM mahasiswa melalui kamera terlebih dahulu.');
+            return redirect()->route('mahasiswa.login')->with('error', 'Silakan login sebagai mahasiswa terlebih dahulu.');
         }
 
         $loan = Loan::with('Details.book')
@@ -248,7 +316,7 @@ class MahasiswaAuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->session()->forget(['mahasiswa_id', 'mahasiswa_nama', 'mahasiswa_scan_ktm']);
+        $request->session()->forget(['mahasiswa_id', 'mahasiswa_nama', 'mahasiswa_scan_ktm', 'mahasiswa_login_identifier']);
         return redirect()->route('mahasiswa.home')->with('success', 'Anda berhasil keluar dari dashboard mahasiswa.');
     }
 
@@ -316,7 +384,7 @@ class MahasiswaAuthController extends Controller
         return Anggota::find($request->session()->get('mahasiswa_id'));
     }
 
-    private function recordLoginAttendance(Anggota $mahasiswa, string $scanPayload): string
+    private function recordLoginAttendance(Anggota $mahasiswa, string $loginIdentifier): string
     {
         $existingAttendance = VisitorAttendance::where('anggota_id', $mahasiswa->id)
             ->whereDate('waktu_absen', today())
@@ -338,8 +406,8 @@ class MahasiswaAuthController extends Controller
             'status_verifikasi' => $validData ? 'valid' : 'tidak_valid',
             'waktu_absen' => now(),
             'keterangan' => $validData
-                ? 'Kunjungan otomatis tercatat saat mahasiswa berhasil login menggunakan scan KTM. Payload scan: ' . $scanPayload
-                : 'Kunjungan otomatis tercatat, tetapi status tidak valid karena data NIM, nama, atau program studi belum lengkap. Payload scan: ' . $scanPayload,
+                ? 'Kunjungan otomatis tercatat saat mahasiswa berhasil login. Identitas login: ' . $loginIdentifier
+                : 'Kunjungan otomatis tercatat, tetapi status tidak valid karena data NIM, nama, atau program studi belum lengkap. Identitas login: ' . $loginIdentifier,
         ]);
 
         return 'created';

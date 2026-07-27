@@ -23,6 +23,8 @@ class BukuController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('judul', 'like', "%{$search}%")
                         ->orWhere('penulis', 'like', "%{$search}%")
+                        ->orWhere('nim', 'like', "%{$search}%")
+                        ->orWhere('program_studi', 'like', "%{$search}%")
                         ->orWhere('induk', 'like', "%{$search}%")
                         ->orWhereHas('category', fn ($cat) => $cat->where('nama', 'like', "%{$search}%"));
                 });

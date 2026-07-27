@@ -14,6 +14,8 @@ class BukuRequest extends FormRequest
             'induk' => 'required|string|max:20|unique:books,induk,' . $bookId,
             'judul' => 'required|string|max:255',
             'penulis' => 'required|string|max:255',
+            'nim' => 'nullable|string|max:30',
+            'program_studi' => 'nullable|string|max:150',
             'penerbit' => 'required|string|max:255',
             'tahun' => 'required|integer|min:1900|max:' . date('Y'),
             'tgl_masuk' => 'required|date',
@@ -28,6 +30,8 @@ class BukuRequest extends FormRequest
         return [
             'category_id.required' => 'Kategori wajib dipilih. Tambahkan kategori buku terlebih dahulu jika daftar kategori masih kosong.',
             'category_id.exists' => 'Kategori yang dipilih tidak valid.',
+            'nim.max' => 'NIM penulis maksimal 30 karakter.',
+            'program_studi.max' => 'Program studi maksimal 150 karakter.',
             'cover_image.image' => 'File cover buku harus berupa gambar.',
             'cover_image.mimes' => 'Format cover buku harus JPG, JPEG, PNG, atau WEBP.',
         ];

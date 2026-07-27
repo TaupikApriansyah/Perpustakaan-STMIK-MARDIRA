@@ -41,7 +41,7 @@
             <form method="GET" class="grid grid-cols-1 md:grid-cols-[1fr_14rem_auto] gap-3">
                 <div class="relative flex-1">
                     <i class="fas fa-search absolute left-4 top-3.5 text-slate-400"></i>
-                    <input name="search" value="{{ request('search') }}" placeholder="Cari judul, penulis, atau kategori..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-300">
+                    <input name="search" value="{{ request('search') }}" placeholder="Cari judul, penulis, NIM, prodi, atau kategori..." class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-300">
                 </div>
                 <select name="category_id" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 font-semibold text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-300">
                     <option value="">Semua Kategori</option>
@@ -56,11 +56,18 @@
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             @forelse($books as $book)
                 <article class="rounded-[1.75rem] bg-white border border-slate-100 shadow-card p-5 flex flex-col">
-                    <div class="h-36 rounded-3xl bg-brand-50 text-brand-600 flex items-center justify-center mb-5">
-                        <i class="fas fa-book-open text-5xl"></i>
+                    <div class="h-44 rounded-3xl overflow-hidden bg-brand-50 mb-5 border border-brand-100">
+                        <img src="{{ $book->cover_url ?: asset('assets/book-catalog-hero.jpg') }}" alt="{{ $book->judul }}" class="w-full h-full object-cover">
                     </div>
                     <h2 class="font-extrabold text-slate-900 leading-tight">{{ $book->judul }}</h2>
                     <p class="text-xs text-slate-400 font-semibold mt-1">{{ $book->penulis ?: '-' }}</p>
+                    @if($book->nim || $book->program_studi)
+                        <p class="mt-1 text-xs font-bold text-brand-700">
+                            @if($book->nim)NIM {{ $book->nim }}@endif
+                            @if($book->nim && $book->program_studi) · @endif
+                            @if($book->program_studi){{ $book->program_studi }}@endif
+                        </p>
+                    @endif
                     <div class="mt-4 flex flex-wrap gap-2 text-xs font-bold">
                         <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-500">{{ $book->category?->nama ?? 'Belum berkategori' }}</span>
                         <span class="px-3 py-1 rounded-full {{ $book->jumlah_eksemplar > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }}">Stok {{ $book->jumlah_eksemplar }}</span>

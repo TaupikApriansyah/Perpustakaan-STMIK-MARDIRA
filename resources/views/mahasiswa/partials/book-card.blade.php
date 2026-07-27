@@ -3,10 +3,13 @@
     @if($book->cover_url)
       <img src="{{ $book->cover_url }}" alt="{{ $book->judul }}" class="w-full h-40 object-cover">
     @else
-      <div class="h-40 bg-brand-maroon text-white p-4 flex flex-col justify-between">
-        <span class="text-xs font-bold">STMIK Mardira</span>
-        <strong class="text-sm leading-tight line-clamp-3">{{ $book->judul }}</strong>
-        <span class="text-[11px] bg-white/20 px-2 py-1 rounded w-max">{{ $book->kategori_label }}</span>
+      <div class="relative h-40">
+        <img src="{{ asset('assets/book-catalog-hero.jpg') }}" alt="Koleksi buku perpustakaan" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-maroon/85 via-brand-maroon/10 to-transparent"></div>
+        <div class="absolute left-3 right-3 bottom-3 text-white">
+          <strong class="text-sm leading-tight line-clamp-2">{{ $book->judul }}</strong>
+          <span class="mt-2 block text-[11px] bg-white/20 px-2 py-1 rounded w-max">{{ $book->kategori_label }}</span>
+        </div>
       </div>
     @endif
   </div>
@@ -14,6 +17,13 @@
   <div class="mt-3 space-y-1">
     <h3 class="text-sm font-bold text-slate-900 leading-tight line-clamp-2">{{ $book->judul }}</h3>
     <p class="text-xs text-slate-500 line-clamp-1">{{ $book->penulis ?: 'Penulis belum tersedia' }}</p>
+    @if($book->nim || $book->program_studi)
+      <p class="text-[11px] font-semibold text-brand-maroon line-clamp-1">
+        @if($book->nim)NIM {{ $book->nim }}@endif
+        @if($book->nim && $book->program_studi) • @endif
+        @if($book->program_studi){{ $book->program_studi }}@endif
+      </p>
+    @endif
     <p class="text-xs text-slate-500">Stok: <strong>{{ $book->jumlah_eksemplar }}</strong></p>
     <p class="text-xs text-slate-500 line-clamp-1">Penerbit: {{ $book->penerbit ?: '-' }}</p>
   </div>

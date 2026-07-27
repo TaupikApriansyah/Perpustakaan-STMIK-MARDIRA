@@ -48,7 +48,7 @@ Route::get('/', function () {
             $totalKunjungan = $absensiSemua->count();
             $kunjunganTerakhir = $absensiSemua->first();
         } else {
-            session()->forget(['mahasiswa_id', 'mahasiswa_nama', 'mahasiswa_scan_ktm']);
+            session()->forget(['mahasiswa_id', 'mahasiswa_nama', 'mahasiswa_scan_ktm', 'mahasiswa_login_identifier']);
         }
     }
 
@@ -61,7 +61,7 @@ Route::get('/mahasiswa', function () {
 
 Route::prefix('mahasiswa')->name('mahasiswa.')->group(function () {
     Route::get('/login', [MahasiswaAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [MahasiswaAuthController::class, 'loginWithKtm'])->name('login.post');
+    Route::post('/login', [MahasiswaAuthController::class, 'login'])->name('login.post');
     Route::post('/logout', [MahasiswaAuthController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [MahasiswaAuthController::class, 'dashboard'])->name('dashboard');
